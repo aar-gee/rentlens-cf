@@ -73,10 +73,7 @@ There are exactly two deploy targets. Local dev is a third workspace.
 - **One logical change per commit.** If you touched five unrelated things, that's five commits. Reviewers (and `git bisect`) thank you.
 - Body should answer *why*, not restate the diff. Include a short **Verification** section when the change is non-trivial:
   > Verification: ran `npm run typecheck`, deployed to staging, opened /society/koregaon-park, confirmed rent range renders.
-- End every commit with the Claude co-author trailer:
-  ```
-  Co-Authored-By: Claude <noreply@anthropic.com>
-  ```
+- **Do not add AI/Claude co-author trailers** to commit messages.
 - **Never** `git push --force` to `main`. **Never** `--no-verify`. **Never** amend a commit that's already pushed.
 - Don't `git add -A` / `git add .` — stage by name. The repo has gitignored secret files; an accidental `-A` is how they leak.
 

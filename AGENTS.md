@@ -10,7 +10,7 @@ Short version of the non-negotiables (the full reasoning is in `CLAUDE.md`):
 - **Two deploy targets:** `staging` (`rentlens-staging.<account>.workers.dev` — real subdomain in `wrangler.toml`, kept out of docs) and `prod` (`rentlens.fyi`). Ladder is always `local → staging → verify → prod`.
 - **`wrangler.toml`:** the `[env.staging]` block **must** keep `routes = []`, otherwise staging hijacks the prod custom domain. Do not regress this.
 - **Secrets** in `.secrets.local` / `.secrets.staging.local` / `.dev.vars` — all gitignored, never committed, pushed only via `scripts/set-secrets.sh`.
-- **Commits:** Conventional Commits, one logical change each, body explains *why*, include a Verification line for non-trivial changes, end with the Claude co-author trailer. Never force-push or amend pushed commits. Never `--no-verify`.
+- **Commits:** Conventional Commits, one logical change each, body explains *why*, include a Verification line for non-trivial changes, and do **not** add AI/Claude co-author trailers. Never force-push or amend pushed commits. Never `--no-verify`.
 - **Releases:** `CHANGELOG.md` (Keep a Changelog) + `git tag vX.Y.Z` + `gh release create`.
 - **fp issues:** `fp context <id>` before work, `in-progress` while working, comments at real checkpoints, `done` only after verifying in the destination env.
 - **Done means:** typecheck passes, migrations applied to local+staging+prod, staging+prod both verified in a real browser, changelog updated, fp issue closed with the deployed SHA.
