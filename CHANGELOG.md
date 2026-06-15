@@ -6,6 +6,8 @@ All notable changes to RentLens are documented here. Format follows
 
 ## [Unreleased]
 
+## [0.3.0] — 2026-06-14
+
 ### Added
 
 - Indexable locality landing pages at `/societies/area/{slug}` (e.g.
