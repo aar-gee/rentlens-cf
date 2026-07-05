@@ -372,7 +372,7 @@ adminApp.post("/pending-societies/:id/create", async (c) => {
 adminApp.post("/pending-societies/:id/reject", async (c) => {
   const id = c.req.param("id");
   await rejectPendingSociety(c.env.DB, c.get("adminUser"), id, str(await c.req.parseBody(), "reason"));
-  return c.html(ActionResult("Reject", `Pending society ${id} rejected. Its submissions are marked rejected too.`, "/pending-societies"));
+  return c.html(ActionResult("Reject", `Pending society ${id} rejected. Linked submissions were left untouched for separate moderation.`, "/pending-societies"));
 });
 
 // ---- Pending-area actions (real) ----

@@ -6,6 +6,15 @@ All notable changes to RentLens are documented here. Format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- Submit moderation edge-case cleanup: if a contributor types an existing
+  society name but doesn't click the autocomplete row, the server now
+  reconciles that exact typed name/alias back to the canonical society instead
+  of creating a bogus pending-society queue item. Also, rejecting a
+  pending-society queue row no longer silently rejects its linked submissions;
+  duplicate cleanup and submission moderation are now separate actions.
+
 ## [0.3.0] — 2026-06-14
 
 ### Added

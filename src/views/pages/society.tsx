@@ -351,7 +351,7 @@ const HeroSection: FC<{ d: SocietyDetail }> = ({ d }) => {
               <Arrow />
             </a>
             <a
-              href="#"
+              href={`/societies/area/${d.locality.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "")}`}
               class="inline-flex items-center gap-2 border border-ink text-ink hover:bg-ink hover:text-parchment transition-colors px-5 py-3 text-sm font-medium tracking-tight"
             >
               Compare nearby
@@ -560,7 +560,7 @@ const Nearby: FC<{ d: SocietyDetail }> = ({ d }) => (
           </h2>
         </div>
         <a
-          href="#"
+          href={`/societies/area/${d.locality.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "")}`}
           class="hidden sm:inline-flex items-center gap-1.5 text-sm text-ink-mute hover:text-ink link-u whitespace-nowrap"
         >
           Browse all

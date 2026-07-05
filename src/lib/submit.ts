@@ -5,10 +5,12 @@ import { newSubmission, insertSubmission, type Submission } from "../data/submis
 import { isCanonicalArea } from "../data/area";
 import { isCanonicalMover } from "../data/mover";
 import { findOrCreatePendingArea, findOrCreatePendingSociety } from "../data/pending";
+import { findCanonicalByTypedName } from "../data/society";
 import { isProbableSpam } from "./spam";
 import { generateProofToken, STAGED_PREFIX } from "./proof";
 
 export type Step1Data = {
+  submitToken: string;
   societyName: string;
   societySlug: string;
   locality: string;
@@ -54,6 +56,7 @@ export type Step2Data = {
 };
 
 export const emptyStep1 = (): Step1Data => ({
+  submitToken: "",
   societyName: "",
   societySlug: "",
   locality: "",
@@ -111,6 +114,7 @@ const str = (b: Body, key: string): string => {
 
 export function parseStep1(b: Body): Step1Data {
   return {
+    submitToken: str(b, "submit_token"),
     societyName: str(b, "society_name"),
     societySlug: str(b, "society_slug"),
     locality: str(b, "locality"),
@@ -258,6 +262,15 @@ export function buildSubmission(s1: Step1Data, s2: Step2Data): Submission {
 // values (linking society→area in the combined case), tags the submission,
 // then inserts it. Port of handlers/submit.go persistSubmission.
 export async function persistSubmission(db: D1Database, sub: Submission): Promise<string> {
+  if (sub.societySlug === "" && sub.societyName !== "") {
+    const canonical = await findCanonicalByTypedName(db, sub.societyName);
+    if (canonical) {
+      sub.societySlug = canonical.slug;
+      sub.societyName = canonical.name;
+      sub.pendingSocietyId = "";
+      if (sub.locality === "") sub.locality = canonical.locality;
+    }
+  }
   if (sub.locality !== "" && !isCanonicalArea(sub.locality)) {
     const paId = await findOrCreatePendingArea(db, sub.locality);
     if (paId) sub.pendingAreaId = paId;

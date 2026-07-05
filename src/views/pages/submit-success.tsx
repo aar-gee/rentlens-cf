@@ -191,7 +191,13 @@ export const SubmitSuccess: FC<{ sub: Submission }> = ({ sub }) => (
           </div>
         </div>
         <div class="mt-12 sm:mt-14 grid sm:grid-cols-2 gap-3 sm:gap-4 max-w-[560px] mx-auto text-left">
-          {sub.pendingSocietyId !== "" ? (
+          {sub.step1Only ? (
+            <SuccessAction
+              title="Add more detail"
+              blurb="You already submitted the essentials. Add square feet, deposit, move timing, source, mover, or a short note to sharpen the report."
+              href={`/submit/continue?id=${sub.id}`}
+            />
+          ) : sub.pendingSocietyId !== "" ? (
             <SuccessAction
               title="Browse other societies"
               blurb="See rents from places already in the catalog while we add yours."

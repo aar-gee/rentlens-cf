@@ -284,6 +284,7 @@ const Step1Fields: FC<{ step1: Step1Data; errors: Errors; preStatus: PreStatus }
         </p>
       </div>
       <div class="relative">
+        <input type="hidden" name="submit_token" value={step1.submitToken} />
         <input
           id="submit-society-name"
           type="text"

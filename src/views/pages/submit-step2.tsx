@@ -63,6 +63,7 @@ const Arrow: FC = () => (
 
 const Step1Hidden: FC<{ s1: Step1Data }> = ({ s1 }) => (
   <>
+    <input type="hidden" name="submit_token" value={s1.submitToken} />
     <input type="hidden" name="society_name" value={s1.societyName} />
     <input type="hidden" name="society_slug" value={s1.societySlug} />
     <input type="hidden" name="locality" value={s1.locality} />

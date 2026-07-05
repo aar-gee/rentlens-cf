@@ -3,6 +3,7 @@
 // published societies and filter/search/sort in TS rather than in SQL.
 
 import { normalize, scoreTier, MatchTier } from "../lib/fuzzy";
+import { normalisePendingKey } from "./pending";
 
 export type Society = {
   id: string;
@@ -153,6 +154,41 @@ export async function getBySlug(db: D1Database, slug: string): Promise<Society |
     .bind(slug)
     .first<SocietyRow>();
   return row ? rowToSociety(row) : null;
+}
+
+// findCanonicalByTypedName resolves an exact typed society name (or alias)
+// back to a published canonical row, ignoring case/punctuation/extra spaces.
+// This is the server-side backstop for contributors/bots that type a known
+// society but fail to click the autocomplete row, so we do not create a bogus
+// pending-society queue item for an already-canonical name.
+export async function findCanonicalByTypedName(db: D1Database, typedName: string): Promise<Society | null> {
+  const key = normalisePendingKey(normalize(typedName));
+  if (key === "") return null;
+
+  const byName = await db
+    .prepare(
+      `SELECT ${SELECT_COLS}
+         FROM societies s
+        WHERE s.status = 'published'
+          AND lower(trim(s.name)) = ?
+        LIMIT 1`,
+    )
+    .bind(key)
+    .first<SocietyRow>();
+  if (byName) return rowToSociety(byName);
+
+  const byAlias = await db
+    .prepare(
+      `SELECT ${SELECT_COLS}
+         FROM societies s
+         JOIN society_aliases a ON a.society_id = s.id
+        WHERE s.status = 'published'
+          AND lower(trim(a.alias)) = ?
+        LIMIT 1`,
+    )
+    .bind(key)
+    .first<SocietyRow>();
+  return byAlias ? rowToSociety(byAlias) : null;
 }
 
 // societyScore returns the best MatchTier for a normalized query against all

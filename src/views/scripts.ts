@@ -392,6 +392,7 @@ export const EMAIL_VALIDATE_SCRIPT = `
 export const FORM_PERSIST_SCRIPT = `
 (function() {
   var KEY = 'rentlens_submit_v1';
+  var SUCCESS_KEY = 'rentlens_submit_success_v1';
   var TTL_MS = 7 * 24 * 60 * 60 * 1000;
   var SKIP_NAMES = {'cf-turnstile-response':1, 'code':1, 'id':1};
   function readStore() {
@@ -412,6 +413,15 @@ export const FORM_PERSIST_SCRIPT = `
   }
   function clearStore() {
     try { localStorage.removeItem(KEY); } catch (e) {}
+  }
+  function markSuccess() {
+    try { sessionStorage.setItem(SUCCESS_KEY, String(Date.now())); } catch (e) {}
+  }
+  function shouldSoftReset() {
+    try { return !!sessionStorage.getItem(SUCCESS_KEY); } catch (e) { return false; }
+  }
+  function clearSuccessMark() {
+    try { sessionStorage.removeItem(SUCCESS_KEY); } catch (e) {}
   }
 
   // Save: walk every form[data-submit-form] on the page, extract named
@@ -473,6 +483,12 @@ export const FORM_PERSIST_SCRIPT = `
   function attach() {
     if (document.getElementById('submit-success-marker')) {
       clearStore();
+      markSuccess();
+      return;
+    }
+    if (shouldSoftReset()) {
+      clearStore();
+      clearSuccessMark();
       return;
     }
     restore();

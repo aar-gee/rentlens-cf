@@ -66,7 +66,9 @@ export async function createSocietyFromPending(
   ]);
 }
 
-// rejectPendingSociety marks the pending row + its submissions rejected, audits.
+// rejectPendingSociety closes the pending-society queue item only. Linked
+// submissions stay intact for separate moderation / reassignment; rejecting a
+// duplicate-name queue row must not silently discard a valid rent report.
 export async function rejectPendingSociety(
   db: D1Database,
   actor: string,
@@ -75,7 +77,6 @@ export async function rejectPendingSociety(
 ): Promise<void> {
   await db.batch([
     db.prepare(`UPDATE pending_societies SET status='rejected', reject_reason=? WHERE id=?`).bind(reason, pendingId),
-    db.prepare(`UPDATE submissions SET status='rejected' WHERE pending_society_id=?`).bind(pendingId),
     insertAction(db, actor, "reject", "pending_society", pendingId, reason),
   ]);
 }

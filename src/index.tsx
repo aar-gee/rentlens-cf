@@ -4,6 +4,8 @@ import { Society, SocietySparse } from "./views/pages/society";
 import { Submit } from "./views/pages/submit";
 import { SubmitStep2A, SubmitStep2B } from "./views/pages/submit-step2";
 import { SubmitSuccess } from "./views/pages/submit-success";
+import { checkSubmitReplay, finalizeSubmissionToken } from "./lib/submit-idempotency";
+import { createSubmissionToken } from "./data/submission-token";
 import { SearchResults } from "./views/components/search-results";
 import { AreaResults } from "./views/components/area-results";
 import { MoverResults } from "./views/components/mover-results";
@@ -356,7 +358,53 @@ app.get("/societies/:slug", async (c) => {
 // Step 1 form.
 app.get("/submit", async (c) => {
   const preStatus = await loadPreStatus(c);
-  return c.html(<Submit step1={emptyStep1()} errors={{}} siteKey={c.env.TURNSTILE_SITE_KEY} preStatus={preStatus} />);
+  const step1 = emptyStep1();
+  step1.submitToken = await createSubmissionToken(c.env.DB);
+  return c.html(<Submit step1={step1} errors={{}} siteKey={c.env.TURNSTILE_SITE_KEY} preStatus={preStatus} />);
+});
+
+app.get("/submit/continue", async (c) => {
+  const id = (c.req.query("id") ?? "").trim();
+  const sub = id !== "" ? await getSubmissionById(c.env.DB, id) : null;
+  if (!sub) return c.redirect("/submit");
+  const step1 = emptyStep1();
+  step1.submitToken = await createSubmissionToken(c.env.DB);
+  step1.societyName = sub.societyName;
+  step1.societySlug = sub.societySlug;
+  step1.locality = sub.locality;
+  step1.bhk = sub.bhk;
+  step1.monthlyRent = sub.monthlyRent > 0 ? String(sub.monthlyRent) : "";
+  step1.monthlyMaint = sub.monthlyMaint > 0 ? String(sub.monthlyMaint) : "0";
+  step1.floorBand = sub.floorBand;
+  step1.furnishing = sub.furnishing;
+  step1.email = sub.helpContact;
+  step1.stagedProofKey = sub.proofUploadKey;
+
+  const step2 = emptyStep2();
+  step2.sqft = sub.sqft != null ? String(sub.sqft) : "";
+  step2.deposit = sub.deposit != null ? String(sub.deposit) : "";
+  step2.block = sub.block;
+  if (sub.moveInMonth) {
+    const [y, m] = sub.moveInMonth.split("-");
+    step2.moveInYear = y ?? "";
+    step2.moveInMonth = m ?? "";
+  }
+  if (sub.moveOutMonth) {
+    const [y, m] = sub.moveOutMonth.split("-");
+    step2.moveOutYear = y ?? "";
+    step2.moveOutMonth = m ?? "";
+  }
+  step2.ratingValue = sub.ratingValue != null ? String(sub.ratingValue) : "";
+  step2.ratingQuality = sub.ratingQuality != null ? String(sub.ratingQuality) : "";
+  step2.ratingOwner = sub.ratingOwner != null ? String(sub.ratingOwner) : "";
+  step2.note = sub.note;
+  step2.sourceChannel = sub.sourceChannel;
+  step2.sourceDetail = sub.sourceDetail;
+  step2.moverName = sub.moverName;
+  step2.moverRating = sub.moverRating != null ? String(sub.moverRating) : "";
+  step2.willingToHelp = sub.willingToHelp;
+  step2.helpContact = sub.helpContact;
+  return c.html(<SubmitStep2A step1={step1} step2={step2} errors={{}} />);
 });
 
 // /areas/search + /movers/search — picker dropdowns for the submit form.
@@ -380,6 +428,10 @@ app.get("/movers/search", (c) => {
 app.post("/submit/step1", async (c) => {
   const body = await c.req.parseBody();
   const step1 = parseStep1(body);
+  const replay = await checkSubmitReplay(c.env.DB, step1.submitToken);
+  if (replay.kind === "replay") {
+    return c.redirect(`/submit/success?id=${replay.submissionId}`);
+  }
   const errs = validateStep1(step1);
   // Turnstile gates progression + the skip-to-success path (the widget lives
   // on this form). No-op when TURNSTILE_SECRET is unset.
@@ -396,8 +448,10 @@ app.post("/submit/step1", async (c) => {
   }
   if (body["skip_step2"] === "true") {
     const sub = buildSubmission(step1, emptyStep2());
+    sub.step1Only = true;
     sub.ipAddress = getClientIp((n) => c.req.header(n));
     await persistSubmission(c.env.DB, sub);
+    await finalizeSubmissionToken(c.env.DB, step1.submitToken, sub);
     // helpContact = step1.email here (Step 2 was never rendered → s2.helpContact
     // is empty → buildSubmission falls back to step1.email). respondAfterPersist
     // triggers verification when an email is present, success otherwise.
@@ -515,6 +569,10 @@ app.post("/submit/back-step2a", async (c) => {
 app.post("/submit/step2b", async (c) => {
   const body = await c.req.parseBody();
   const step1 = parseStep1(body);
+  const replay = await checkSubmitReplay(c.env.DB, step1.submitToken);
+  if (replay.kind === "replay") {
+    return c.redirect(`/submit/success?id=${replay.submissionId}`);
+  }
   const step2 = parseStep2(body);
   const errs = { ...validateStep1(step1), ...validateStep2(step2) };
   const tsOk = await verifyTurnstile(
@@ -541,8 +599,10 @@ app.post("/submit/step2b", async (c) => {
     return c.html(<SubmitStep2B step1={step1} step2={step2} errors={errs} siteKey={c.env.TURNSTILE_SITE_KEY} />);
   }
   const sub = buildSubmission(step1, step2);
+  sub.step1Only = false;
   sub.ipAddress = getClientIp((n) => c.req.header(n));
   await persistSubmission(c.env.DB, sub);
+  await finalizeSubmissionToken(c.env.DB, step1.submitToken, sub);
   return respondAfterPersist(c, sub);
 });
 
