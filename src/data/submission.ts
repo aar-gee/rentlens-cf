@@ -141,6 +141,42 @@ export async function insertSubmission(db: D1Database, sub: Submission): Promise
   return sub.id;
 }
 
+// updateSubmissionDetails enriches an existing submission row with the optional
+// fields from the follow-up flow. Core Step-1 identity fields stay untouched;
+// this path is specifically for "add more detail" from the success page.
+export async function updateSubmissionDetails(db: D1Database, sub: Submission): Promise<void> {
+  await db
+    .prepare(
+      `UPDATE submissions
+          SET sqft = ?, deposit = ?, block = ?, move_in_month = ?, move_out_month = ?,
+              rating_value = ?, rating_quality = ?, rating_owner = ?, note = ?,
+              source_channel = ?, source_detail = ?, mover_name = ?, mover_rating = ?,
+              willing_to_help = ?, help_contact = ?, proof_upload_key = ?, proof_upload_token = ?
+        WHERE id = ?`,
+    )
+    .bind(
+      sub.sqft,
+      sub.deposit,
+      sub.block,
+      sub.moveInMonth,
+      sub.moveOutMonth,
+      sub.ratingValue,
+      sub.ratingQuality,
+      sub.ratingOwner,
+      sub.note,
+      sub.sourceChannel,
+      sub.sourceDetail,
+      sub.moverName,
+      sub.moverRating,
+      sub.willingToHelp ? 1 : 0,
+      sub.helpContact,
+      sub.proofUploadKey,
+      sub.proofUploadToken,
+      sub.id,
+    )
+    .run();
+}
+
 type SubmissionRow = {
   id: string;
   society_name: string;

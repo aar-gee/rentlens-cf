@@ -30,7 +30,7 @@ import { emptyContact, parseContact, validateContact } from "./lib/contact";
 import { notifyContact, notifySubmission } from "./lib/notify";
 import { verifyTurnstile, TURNSTILE_ERROR } from "./lib/turnstile";
 import { adminApp } from "./admin/routes";
-import { newSubmission, getSubmissionById, getSubmissionForVerify } from "./data/submission";
+import { newSubmission, getSubmissionById, getSubmissionForVerify, updateSubmissionDetails } from "./data/submission";
 import {
   emptyStep1,
   emptyStep2,
@@ -369,6 +369,7 @@ app.get("/submit/continue", async (c) => {
   if (!sub) return c.redirect("/submit");
   const step1 = emptyStep1();
   step1.submitToken = await createSubmissionToken(c.env.DB);
+  step1.continuationId = sub.id;
   step1.societyName = sub.societyName;
   step1.societySlug = sub.societySlug;
   step1.locality = sub.locality;
@@ -450,7 +451,12 @@ app.post("/submit/step1", async (c) => {
     const sub = buildSubmission(step1, emptyStep2());
     sub.step1Only = true;
     sub.ipAddress = getClientIp((n) => c.req.header(n));
-    await persistSubmission(c.env.DB, sub);
+    if (step1.continuationId !== "") {
+      sub.id = step1.continuationId;
+      await updateSubmissionDetails(c.env.DB, sub);
+    } else {
+      await persistSubmission(c.env.DB, sub);
+    }
     await finalizeSubmissionToken(c.env.DB, step1.submitToken, sub);
     // helpContact = step1.email here (Step 2 was never rendered → s2.helpContact
     // is empty → buildSubmission falls back to step1.email). respondAfterPersist
@@ -554,6 +560,13 @@ app.post("/submit/stage-proof", async (c) => {
   return c.json({ ok: false, error: "unknown" }, 500);
 });
 
+app.post("/submit/back-step1", async (c) => {
+  const body = await c.req.parseBody();
+  const step1 = parseStep1(body);
+  const preStatus = await loadPreStatus(c);
+  return c.html(<Submit step1={step1} errors={{}} siteKey={c.env.TURNSTILE_SITE_KEY} preStatus={preStatus} />);
+});
+
 app.post("/submit/back-step2a", async (c) => {
   const body = await c.req.parseBody();
   const step1 = parseStep1(body);
@@ -601,7 +614,12 @@ app.post("/submit/step2b", async (c) => {
   const sub = buildSubmission(step1, step2);
   sub.step1Only = false;
   sub.ipAddress = getClientIp((n) => c.req.header(n));
-  await persistSubmission(c.env.DB, sub);
+  if (step1.continuationId !== "") {
+    sub.id = step1.continuationId;
+    await updateSubmissionDetails(c.env.DB, sub);
+  } else {
+    await persistSubmission(c.env.DB, sub);
+  }
   await finalizeSubmissionToken(c.env.DB, step1.submitToken, sub);
   return respondAfterPersist(c, sub);
 });

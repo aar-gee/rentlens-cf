@@ -11,6 +11,7 @@ import { generateProofToken, STAGED_PREFIX } from "./proof";
 
 export type Step1Data = {
   submitToken: string;
+  continuationId: string;
   societyName: string;
   societySlug: string;
   locality: string;
@@ -57,6 +58,7 @@ export type Step2Data = {
 
 export const emptyStep1 = (): Step1Data => ({
   submitToken: "",
+  continuationId: "",
   societyName: "",
   societySlug: "",
   locality: "",
@@ -115,6 +117,7 @@ const str = (b: Body, key: string): string => {
 export function parseStep1(b: Body): Step1Data {
   return {
     submitToken: str(b, "submit_token"),
+    continuationId: str(b, "continuation_id"),
     societyName: str(b, "society_name"),
     societySlug: str(b, "society_slug"),
     locality: str(b, "locality"),
@@ -189,7 +192,9 @@ export function validateStep2(s: Step2Data): Record<string, string> {
   }
   if (s.sourceChannel !== "" && !ALLOWED_SOURCE_CHANNEL.has(s.sourceChannel))
     e.source_channel = "Unknown source channel.";
-  if (s.willingToHelp && s.helpContact !== "" && !isValidEmail(s.helpContact)) {
+  if (s.willingToHelp && s.helpContact === "") {
+    e.help_contact = "Please enter your email if you want to help future renters.";
+  } else if (s.willingToHelp && !isValidEmail(s.helpContact)) {
     e.help_contact = "Please enter a valid email address (or uncheck the help box).";
   }
   return e;

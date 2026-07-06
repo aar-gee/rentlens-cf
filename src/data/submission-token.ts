@@ -5,6 +5,12 @@ export type SubmissionTokenStatus =
   | { kind: "consumed"; submissionId: string }
   | { kind: "missing" };
 
+export type SubmissionTokenStore = {
+  create: () => Promise<string>;
+  status: (token: string) => Promise<SubmissionTokenStatus>;
+  consume: (token: string, submissionId: string) => Promise<boolean>;
+};
+
 export async function createSubmissionToken(db: D1Database): Promise<string> {
   const token = `subtok_${newShortID()}${newShortID()}`;
   await db.prepare(`INSERT INTO submission_tokens (token) VALUES (?)`).bind(token).run();
@@ -33,4 +39,12 @@ export async function consumeSubmissionToken(db: D1Database, token: string, subm
     .bind(submissionId, token)
     .run();
   return (res.meta?.changes ?? 0) === 1;
+}
+
+export function submissionTokenStore(db: D1Database): SubmissionTokenStore {
+  return {
+    create: () => createSubmissionToken(db),
+    status: (token) => getSubmissionTokenStatus(db, token),
+    consume: (token, submissionId) => consumeSubmissionToken(db, token, submissionId),
+  };
 }
