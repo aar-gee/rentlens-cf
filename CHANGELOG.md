@@ -6,6 +6,8 @@ All notable changes to RentLens are documented here. Format follows
 
 ## [Unreleased]
 
+## [0.4.0] — 2026-07-08
+
 ### Fixed
 
 - Submit moderation edge-case cleanup: if a contributor types an existing
