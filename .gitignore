@@ -15,5 +15,20 @@ public/static/tailwind.css
 # Fiberplane local issue tracking
 .fp/
 
+# Local agent/task metadata
+.pi/
+
+# Local Claude Code artifacts
+.claude/
+
 # Local note of rotated admin prefixes
 .admin-prefixes.local.txt
+
+# Local marketing/content drafts
+marketing-content/
+
+# Local editor settings
+.vscode/
+
+# Local agent handoff notes
+agent-handoffs/
