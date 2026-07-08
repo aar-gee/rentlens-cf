@@ -6,8 +6,9 @@ the **security agent** (`security-agent.md`); findings live in `SECURITY_AUDIT.m
 
 ## Reporting a vulnerability
 
-Email **rahulgupta1690@gmail.com** with steps to reproduce. Please do not open a
-public issue for anything exploitable. Expect an acknowledgement within a few days.
+Please open a GitHub issue with steps to reproduce. If the issue is exploitable,
+do not post secrets, tokens, or private data in the report. Expect an
+acknowledgement within a few days.
 
 ## Threat model
 

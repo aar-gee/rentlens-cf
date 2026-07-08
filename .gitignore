@@ -27,6 +27,9 @@ public/static/tailwind.css
 # Local marketing/content drafts
 marketing-content/
 
+# Local security audit notes
+security_audits/
+
 # Local editor settings
 .vscode/
 
