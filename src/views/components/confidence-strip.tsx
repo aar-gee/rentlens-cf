@@ -39,7 +39,7 @@ export const ConfidenceStrip: FC<{ d: SocietyDetail }> = ({ d }) => (
           <span class="num">{d.latestReport}</span>
         </span>
         <span class="hidden sm:inline text-ink-faint">·</span>
-        <a href="#" class="link-u text-ink-mute hover:text-ink">
+        <a href="/how-it-works#labels" class="link-u text-ink-mute hover:text-ink">
           How confidence labels work →
         </a>
       </div>

@@ -63,6 +63,8 @@ const Arrow: FC = () => (
 
 const Step1Hidden: FC<{ s1: Step1Data }> = ({ s1 }) => (
   <>
+    <input type="hidden" name="submit_token" value={s1.submitToken} />
+    <input type="hidden" name="continuation_id" value={s1.continuationId} />
     <input type="hidden" name="society_name" value={s1.societyName} />
     <input type="hidden" name="society_slug" value={s1.societySlug} />
     <input type="hidden" name="locality" value={s1.locality} />
@@ -340,9 +342,19 @@ export const SubmitStep2A: FC<{ step1: Step1Data; step2: Step2Data; errors: Erro
           <SectionA s2={step2} errors={errors} />
           <SectionB s2={step2} />
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5 pt-2 border-t border-hairline">
-            <a href="/submit" data-clear-saved-form class="text-ink-mute hover:text-ink text-sm font-medium link-u">
-              ← Start over
-            </a>
+            <div class="flex items-center gap-5">
+              <button
+                type="submit"
+                formaction="/submit/back-step1"
+                formnovalidate
+                class="text-ink-mute hover:text-ink text-sm font-medium link-u bg-transparent border-0 cursor-pointer p-0"
+              >
+                ← Back
+              </button>
+              <a href="/submit" data-clear-saved-form class="text-ink-mute hover:text-ink text-sm font-medium link-u">
+                Start over
+              </a>
+            </div>
             <button
               type="submit"
               class="inline-flex items-center justify-center gap-2 bg-ink hover:bg-ink/90 transition-colors text-parchment px-7 py-4 text-base font-medium tracking-tight"

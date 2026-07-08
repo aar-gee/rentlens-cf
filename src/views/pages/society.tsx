@@ -20,6 +20,7 @@ import { PillRowLeft, type PillItem } from "../components/pill-row";
 import { ProvenanceBadge } from "../components/provenance-badge";
 import { formatINR, formatINRRange } from "../../lib/format";
 import { recentTime } from "../../lib/relative-time";
+import { localitySlug } from "../../lib/seo";
 
 const HOST = "https://rentlens.fyi";
 
@@ -308,8 +309,8 @@ const HeroSection: FC<{ d: SocietyDetail }> = ({ d }) => {
           <span class="eyebrow">{heroEyebrow(d)}</span>
           <ProvenanceBadge provenance={d.provenance ?? "seed"} />
         </div>
-        <div class="rise rise-2 grid grid-cols-1 lg:grid-cols-[1.6fr_1fr] gap-8 lg:gap-12 items-end">
-          <div>
+        <div class="rise rise-2 grid grid-cols-1 lg:grid-cols-[minmax(0,2fr)_auto] gap-8 lg:gap-12 items-end">
+          <div class="min-w-0">
             <h1 class="display text-[clamp(36px,6vw,72px)] leading-[1] font-normal mb-4">{d.name}</h1>
             <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm text-ink-mute">
               <span class="inline-flex items-center gap-1.5">
@@ -342,7 +343,7 @@ const HeroSection: FC<{ d: SocietyDetail }> = ({ d }) => {
               <p class="text-base text-ink-mute mt-4 max-w-[640px] leading-relaxed">{d.description}</p>
             ) : null}
           </div>
-          <div class="flex flex-wrap items-center gap-3">
+          <div class="flex flex-wrap items-center gap-3 lg:justify-self-end">
             <a
               href="#contribute"
               class="inline-flex items-center gap-2 bg-marigold hover:bg-marigold-deep transition-colors text-parchment px-5 py-3 text-sm font-medium tracking-tight"
@@ -351,7 +352,7 @@ const HeroSection: FC<{ d: SocietyDetail }> = ({ d }) => {
               <Arrow />
             </a>
             <a
-              href="#"
+              href={`/societies/area/${d.locality.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "")}`}
               class="inline-flex items-center gap-2 border border-ink text-ink hover:bg-ink hover:text-parchment transition-colors px-5 py-3 text-sm font-medium tracking-tight"
             >
               Compare nearby
@@ -399,7 +400,7 @@ const SummarySection: FC<{ d: SocietyDetail }> = ({ d }) => (
             <span class="text-ink-faint text-xs ml-1">(median rent + median maintenance)</span>
           </div>
         </div>
-        <a href="#" class="sm:ml-auto text-sm text-ink-mute hover:text-ink link-u whitespace-nowrap">
+        <a href="/how-it-works" class="sm:ml-auto text-sm text-ink-mute hover:text-ink link-u whitespace-nowrap">
           How we calculate this →
         </a>
       </div>
@@ -560,7 +561,7 @@ const Nearby: FC<{ d: SocietyDetail }> = ({ d }) => (
           </h2>
         </div>
         <a
-          href="#"
+          href={`/societies/area/${d.locality.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "")}`}
           class="hidden sm:inline-flex items-center gap-1.5 text-sm text-ink-mute hover:text-ink link-u whitespace-nowrap"
         >
           Browse all
@@ -609,7 +610,7 @@ const EstimateNotice: FC<{ d: SocietyDetail }> = ({ d }) => (
 
 const breadcrumbItems = (d: SocietyDetail): BreadcrumbItem[] => [
   { label: "All societies", href: "/societies" },
-  { label: d.locality, href: "#" },
+  { label: d.locality, href: `/societies/area/${localitySlug(d.locality)}` },
   { label: d.name },
 ];
 
@@ -667,7 +668,11 @@ export const SocietySparse: FC<{ soc: SocietyRecord }> = ({ soc }) => (
   <Layout meta={societySparseMeta(soc)}>
     <Header />
     <Breadcrumb
-      items={[{ label: "All societies", href: "/societies" }, { label: soc.locality, href: "#" }, { label: soc.name }]}
+      items={[
+        { label: "All societies", href: "/societies" },
+        { label: soc.locality, href: `/societies/area/${localitySlug(soc.locality)}` },
+        { label: soc.name },
+      ]}
     />
     <main>
       <section class="px-5 sm:px-8 py-16 sm:py-24 border-b border-hairline">
